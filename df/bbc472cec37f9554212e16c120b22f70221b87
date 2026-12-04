@@ -1,0 +1,19 @@
+third_party/edgcpp
+  s_1721cdb2cf5c2b::t_8218c416c9b2a3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dfbbc472cec37f9554212e16c120b22f70221b87",
+  "prompts": {},
+  "sessions": {
+    "s_1721cdb2cf5c2b": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "sess_8c561d69-755c-4e8b-9698-73d920ee5506",
+        "model": "GLM-5.3"
+      },
+      "human_author": "Team AppThreat <cloud@appthreat.com>"
+    }
+  }
+}
