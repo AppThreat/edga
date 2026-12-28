@@ -25,6 +25,14 @@ the diagnostics). A primary file that cannot be read exits with 4 and writes no 
 driver that treats 2 as fatal throws away usable units on most real code bases; the useful
 test is whether a document was written and what its `status` says.
 
+One conversion that used to be a warning is an error from 0.4.2. In the C++ GNU and Clang
+modes, passing a `char **` where a `const char **` is expected is diagnostic `EC167` at level
+`error`, as g++ and clang++ reject it, so the unit's status is `errors` and the exit status 2.
+The expression that converts is exported as an `error` node, so a call with such an argument is
+missing from the document; the other statements of the function, and the rest of the unit, are
+kept. `--diag_warning` and `--diag_suppress` do not bring the call back. C units, and C++ units
+in the Microsoft and default modes, keep the warning and the call.
+
 ## Dialect and version
 
 The front end emulates GCC, Clang and MSVC: `--gcc` (C) or `--g++` (C++) with

@@ -69,8 +69,8 @@ GITHUB_TOKEN=$(gh auth token) gh actlock -u
 3. Merge the pull request, then tag the merge commit on main and push the tag:
 
    ```bash
-   git tag -s v0.4.1 -m "edga 0.4.1"
-   git push origin v0.4.1
+   git tag -s v0.4.2 -m "edga 0.4.2"
+   git push origin v0.4.2
    ```
 
 4. The tag starts `.github/workflows/release.yml`. It builds edga for each platform, runs the
@@ -83,8 +83,13 @@ GITHUB_TOKEN=$(gh auth token) gh actlock -u
 ## Binaries from main
 
 Each push to main also builds every platform and pushes the binaries to
-`ghcr.io/appthreat/edga:main-<platform>` and `:<commit>-<platform>` with oras. chen's and atom's
-CI pull `main-<platform>` through their `edga-from-main` action, and atom's CI images pull it in
-`ci/Dockerfile`, so a change on edga's main reaches their tests before it is released. When those
-repositories move to a released version, they should pull the release assets (or a tag pushed
-for it) instead, and the push from main can be dropped.
+`ghcr.io/appthreat/edga:main-<platform>` and `:<commit>-<platform>` with oras, for testing a
+change before it is released. chen and atom do not follow main: each names a released version in
+the `version` default of its `.github/actions/edga/action.yml`, and atom also in `EDGA_VERSION` in
+`ci/Dockerfile` and `ci/Dockerfile-sle`. A new release reaches them when those are changed. Before
+releasing, run chen's frontend tests against the local build:
+
+```bash
+EDGA_PATH=$PWD/build/bin/edga   # in the edga checkout
+cd ../chen && EDGA_PATH=$EDGA_PATH sbt "edg2atom/test"
+```
