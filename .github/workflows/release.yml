@@ -43,7 +43,9 @@ jobs:
             platform: windows-amd64
           - os: windows-11-arm
             platform: windows-arm64
-    runs-on: ${{ matrix.os }}
+    # The macOS build runs on appthreat-mac, the self-hosted runner, as in ci.yml. Only pushes to
+    # main, tags and manual runs start this workflow, so no fork's code reaches it.
+    runs-on: ${{ matrix.os != 'macos-15' && matrix.os || fromJSON('["self-hosted", "appthreat-mac"]') }}
     permissions:
       contents: read
     steps:
@@ -62,6 +64,10 @@ jobs:
       - name: Tools (macOS)
         if: ${{ runner.os == 'macOS' }}
         run: brew install ninja
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_UPGRADE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
       - name: Build
         if: ${{ runner.os != 'Windows' && !matrix.musl }}
         run: |
@@ -148,7 +154,7 @@ jobs:
           pattern: edga-*
           path: dist
           merge-multiple: true
-      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128  # v2.0.4
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965  # v2.0.5
       - name: Push main's binaries to ghcr.io
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

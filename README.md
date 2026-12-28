@@ -29,15 +29,15 @@ for the release:
 | Windows ARM64 | `edga-windows-arm64.exe` | MSVC, static CRT |
 
 ```bash
-curl -LO https://github.com/AppThreat/edga/releases/download/v0.4.1/edga-linux-amd64
-curl -LO https://github.com/AppThreat/edga/releases/download/v0.4.1/edga-linux-amd64.sha256
+curl -LO https://github.com/AppThreat/edga/releases/download/v0.4.2/edga-linux-amd64
+curl -LO https://github.com/AppThreat/edga/releases/download/v0.4.2/edga-linux-amd64.sha256
 sha256sum -c edga-linux-amd64.sha256
 chmod +x edga-linux-amd64 && mv edga-linux-amd64 /usr/local/bin/edga
 edga --version
 ```
 
-Every push to main also publishes the same binaries to `ghcr.io/appthreat/edga:main-<platform>`,
-which chen's and atom's CI pull with `oras pull` to test against what main exports.
+chen's and atom's CI download a released binary. Every push to main also publishes the same binaries
+to `ghcr.io/appthreat/edga:main-<platform>`, for testing what main exports before it is released.
 
 ## Usage
 
@@ -81,7 +81,7 @@ compilation database, is described in [how EDG and edga work](docs/how-edga-work
 ```json
 {
   "schema": "edga/1",
-  "tool": { "name": "edga", "version": "0.4.1", "edgCommit": "123522f...", "config": "linux-x86_64-..." },
+  "tool": { "name": "edga", "version": "0.4.2", "edgCommit": "6c9d69d...", "config": "linux-x86_64-..." },
   "tu": { "path": "src/main.c", "language": "c", "status": "ok", "mode": { "gcc": true, "gpp": false, "clang": false, "microsoft": false } },
   "files": [ ... ], "macros": [ ... ], "macroInvocations": [ ... ], "inlineNamespaces": [ ... ],
   "globals": [ ... ], "routines": [ ... ], "types": [ ... ], "enumerators": [ ... ],
