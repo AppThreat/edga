@@ -43,7 +43,9 @@ jobs:
             platform: windows-amd64
           - os: windows-11-arm
             platform: windows-arm64
-    runs-on: ${{ matrix.os }}
+    # The macOS build runs on appthreat-mac, the self-hosted runner, as in ci.yml. Only pushes to
+    # main, tags and manual runs start this workflow, so no fork's code reaches it.
+    runs-on: ${{ matrix.os != 'macos-15' && matrix.os || fromJSON('["self-hosted", "appthreat-mac"]') }}
     permissions:
       contents: read
     steps:
@@ -62,6 +64,10 @@ jobs:
       - name: Tools (macOS)
         if: ${{ runner.os == 'macOS' }}
         run: brew install ninja
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_UPGRADE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
       - name: Build
         if: ${{ runner.os != 'Windows' && !matrix.musl }}
         run: |

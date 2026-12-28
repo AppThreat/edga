@@ -1,7 +1,7 @@
 name: ci
 
-# Every job here is a required status check on main (format, each build and
-# each musl job), so this workflow must trigger on merge-group builds too, and a
+# Every job here except build (macos-15) is a required status check on main
+# (format, each other build and each musl job), so this workflow must trigger on merge-group builds too, and a
 # job's name is part of the branch protection: renaming one, or a matrix entry,
 # needs the protection updated with it. Pushes to the merge queue's own
 # branches are skipped: the merge_group event already builds them.
@@ -37,7 +37,15 @@ jobs:
           - os: macos-15
           - os: windows-latest
           - os: windows-11-arm
-    runs-on: ${{ matrix.os }}
+    # GitHub-hosted Apple silicon runners are scarce, so the macOS build runs on appthreat-mac, the
+    # self-hosted runner registered for this repository. A pull request from a fork stays on the
+    # GitHub-hosted runner, because its code must not run on a machine that is kept between jobs.
+    runs-on: >-
+      ${{ matrix.os != 'macos-15' && matrix.os
+      || (github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name == github.repository)
+      && fromJSON('["self-hosted", "appthreat-mac"]')
+      || 'macos-15' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -51,6 +59,10 @@ jobs:
       - name: Tools (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_UPGRADE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
       - name: Build
         if: runner.os != 'Windows'
         run: |

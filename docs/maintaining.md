@@ -49,9 +49,18 @@ in the same commit, along with [the format reference](json-format.md) if a consu
 
 `.github/workflows/ci.yml` runs on every pull request and merge-group build: a `clang-format`
 check (clang-format 18, as Ubuntu 24.04 installs it), the build and golden tests on Linux x86_64
-and ARM64, macOS ARM64, and Windows x86_64 and ARM64, and the musl builds in Alpine. Every job is a
-required status check on main, so renaming a job or a matrix entry needs the branch protection
-updated with it.
+and ARM64, macOS ARM64, and Windows x86_64 and ARM64, and the musl builds in Alpine. Every job
+except the macOS build is a required status check on main, so renaming a job or a matrix entry needs
+the branch protection updated with it.
+
+The macOS jobs of both workflows run on `appthreat-mac`, a self-hosted runner registered for this
+repository, because GitHub-hosted Apple silicon runners can take hours to start. Pull requests from
+forks use the GitHub-hosted `macos-15` instead. A release needs the macOS binary, so check that the
+runner is online before pushing a tag:
+
+```bash
+gh api repos/AppThreat/edga/actions/runners --jq '.runners[] | .name + " " + .status'
+```
 
 Actions are pinned to commit SHAs. Refresh them with
 [gh-actlock](https://github.com/esacteksab/gh-actlock) before a release, with a token so the GitHub API
